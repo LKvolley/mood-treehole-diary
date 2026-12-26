@@ -353,14 +353,26 @@
   }
 
   function persistEntries() {
-    if (!storageAvailable) return;
+    if (!storageAvailable) return false;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+      return true;
     } catch (error) {
       storageAvailable = false;
-      showToast('写入本地存储失败，请检查浏览器的存储权限。', { error: true });
       updateStorageStatus();
+      return false;
     }
+  }
+
+  function showPersistenceResult(persisted, successMessage) {
+    if (persisted) {
+      showToast(successMessage);
+      return;
+    }
+    showToast(successMessage + '；但未能持久保存，刷新后更改会丢失，请立即导出备份。', {
+      error: true,
+      duration: 6500
+    });
   }
 
   function createSampleEntries() {
@@ -450,6 +462,8 @@
     els.contentInput.addEventListener('input', handleContentInput);
     els.moodOptions.addEventListener('click', handleMoodClick);
     els.clearFormBtn.addEventListener('click', function () {
+      const hasUnsavedContent = Boolean(els.contentInput.value.trim() || state.selectedMoodTag);
+      if (hasUnsavedContent && !window.confirm('清空当前未保存的内容吗？此操作无法撤销。')) return;
       resetForm();
       els.contentInput.focus();
     });
@@ -820,7 +834,7 @@
     return '<article class="entry-card" data-id="' + escapeHtml(entry.id) + '">' +
       '<div class="entry-date-col">' +
       '<span class="entry-day">' + day + '</span>' +
-      '<span class="entry-month">' + month + '月</span>' +
+      '<span class="entry-month">' + (date ? date.getFullYear() + '年' + month + '月' : '') + '</span>' +
       '<span class="entry-weekday">' + weekday + '</span>' +
       '<span class="entry-dot ' + analysis.sentiment + '" title="情绪：' + escapeHtml(meta.label) + '"></span>' +
       '</div>' +
@@ -885,7 +899,7 @@
     els.dateInput.value = entry.date;
     els.contentInput.value = entry.content;
     els.formTitle.textContent = '修改这一篇';
-    els.formSubtitle.textContent = '改完之后，情绪会重新分析，记录时间也会更新。';
+    els.formSubtitle.textContent = '修改后情绪会重新分析；原创建时间保留，并记录修改时间。';
     els.submitLabel.textContent = '保存修改';
     els.clearFormBtn.hidden = true;
     els.cancelEditBtn.hidden = false;
@@ -976,7 +990,7 @@
     }
 
     state.entries = sortEntries(normalizeEntries(state.entries));
-    persistEntries();
+    const persisted = persistEntries();
 
     const targetDate = parseDateKey(date);
     if (targetDate) {
@@ -987,7 +1001,7 @@
     syncFilterControls();
     resetForm();
     renderAll();
-    showToast(message);
+    showPersistenceResult(persisted, message);
     const entriesSection = document.getElementById('entries');
     if (entriesSection) entriesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1055,9 +1069,9 @@
     state.entries = state.entries.filter(function (item) { return item.id !== entryId; });
     if (state.editingId === entryId) resetForm();
     state.entries = sortEntries(normalizeEntries(state.entries));
-    persistEntries();
+    const persisted = persistEntries();
     renderAll();
-    showToast('这篇日记已删除');
+    showPersistenceResult(persisted, '这篇日记已删除');
   }
 
   function handleCalendarClick(event) {
@@ -1101,7 +1115,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       els.toast.classList.remove('is-visible');
-    }, 3000);
+    }, opts.duration || 3000);
   }
 
   /* ------------------------------------------------------------------ *
@@ -1123,10 +1137,10 @@
     state.bannerDismissed = true;
     writeFlag(DEMO_BANNER_KEY, '1');
     state.entries = sortEntries(normalizeEntries(state.entries));
-    persistEntries();
+    const persisted = persistEntries();
     alignCalendarToLatest(state.entries);
     renderAll();
-    showToast('示例已清空，树洞现在属于你');
+    showPersistenceResult(persisted, '示例已清空，树洞现在属于你');
     if (!state.entries.length) scrollToWriteAndFocus();
   }
 
@@ -1149,12 +1163,12 @@
     state.filters = { search: '', sentiment: 'all', date: null };
     state.bannerDismissed = false;
     writeFlag(DEMO_BANNER_KEY, '');
-    persistEntries();
+    const persisted = persistEntries();
     syncFilterControls();
     alignCalendarToLatest(state.entries);
     renderAll();
     closeDataModal();
-    showToast('已载入 12 条示例日记');
+    showPersistenceResult(persisted, '已载入 12 条示例日记');
     if (opts.fromModal) {
       const entriesSection = document.getElementById('entries');
       if (entriesSection) entriesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1188,19 +1202,22 @@
     const reader = new FileReader();
     reader.onload = function () {
       let entries = null;
+      let skippedCount = 0;
       try {
         const parsed = JSON.parse(String(reader.result));
         const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.entries) ? parsed.entries : null);
         if (!list) throw new Error('缺少 entries 数组');
         entries = normalizeEntries(list);
-        if (!entries.length) throw new Error('没有有效日记');
+        if (list.length > 0 && !entries.length) throw new Error('没有有效日记');
+        skippedCount = list.length - entries.length;
       } catch (error) {
         showToast('导入失败：文件不是有效的树洞备份。', { error: true });
         input.value = '';
         return;
       }
 
-      const ok = window.confirm('导入将替换当前全部 ' + state.entries.length + ' 篇日记，是否继续？');
+      const emptyBackupNotice = entries.length ? '' : '该备份不含日记，导入后当前记录将清空。';
+      const ok = window.confirm('导入将替换当前全部 ' + state.entries.length + ' 篇日记。' + emptyBackupNotice + '是否继续？');
       if (!ok) {
         input.value = '';
         return;
@@ -1209,13 +1226,15 @@
       state.filters = { search: '', sentiment: 'all', date: null };
       state.editingId = null;
       alignCalendarToLatest(state.entries);
-      persistEntries();
+      const persisted = persistEntries();
       syncFilterControls();
       resetForm();
       renderAll();
       closeDataModal();
       input.value = '';
-      showToast('已导入 ' + entries.length + ' 篇日记');
+      const skippedNotice = skippedCount ? '，跳过 ' + skippedCount + ' 篇无效或重复记录' : '';
+      const emptyNotice = entries.length ? '' : '，当前记录已清空';
+      showPersistenceResult(persisted, '已导入 ' + entries.length + ' 篇日记' + emptyNotice + skippedNotice);
       const entriesSection = document.getElementById('entries');
       if (entriesSection) entriesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
@@ -1237,12 +1256,12 @@
     state.filters = { search: '', sentiment: 'all', date: null };
     state.editingId = null;
     alignCalendarToLatest([]);
-    persistEntries();
+    const persisted = persistEntries();
     syncFilterControls();
     resetForm();
     renderAll();
     closeDataModal();
-    showToast('全部日记已清空');
+    showPersistenceResult(persisted, '全部日记已清空');
   }
 
   function updateStorageStatus() {

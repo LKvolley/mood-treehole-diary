@@ -279,8 +279,15 @@ async function main() {
     const livePreview = await evaluate('(function () { var el = document.getElementById("liveSentiment"); return { text: el.innerText, className: el.className }; })()');
     check('实时情绪预览出现', livePreview.text.indexOf('实时判断') >= 0 && livePreview.text.indexOf('正面') >= 0, livePreview);
     await shot('02-write.png');
+    await evaluate('window.__qaConfirm = window.confirm; window.confirm = function () { return false; }; true');
     await click('#clearFormBtn');
     await sleep(100);
+    const cancelledClear = await evaluate('document.getElementById("contentInput").value');
+    check('取消清空时保留未保存正文', cancelledClear.indexOf('完成了复习计划') >= 0, cancelledClear);
+    await evaluate('window.confirm = window.__qaConfirm; delete window.__qaConfirm; true');
+    await click('#clearFormBtn');
+    await sleep(100);
+    check('确认清空后移除未保存正文', await evaluate('document.getElementById("contentInput").value === ""'));
 
     await scrollTo('#calendar', 90);
     await shot('03-calendar-chart.png');
@@ -349,6 +356,19 @@ async function main() {
     const futureError = await evaluate('(function () { var el = document.getElementById("saveError"); return { hidden: el.hidden, text: el.textContent, count: MoodDiaryApp.getState().entries.length }; })()');
     check('未来日期被拦截', futureError.hidden === false && futureError.text.indexOf('不能晚于今天') >= 0 && futureError.count === 0, futureError);
 
+    // Storage failure must not be reported as a successful persistent save.
+    await setValue('#dateInput', today, 'change');
+    await setValue('#contentInput', '存储失败测试：这条内容只应暂存于内存。');
+    await evaluate('window.__qaSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (key, value) { if (key === "mood-treehole-entries-v1") throw new DOMException("QA quota", "QuotaExceededError"); return window.__qaSetItem.call(this, key, value); }; true');
+    await click('#submitBtn');
+    await waitFor('MoodDiaryApp.getState().entries.length === 1');
+    await sleep(150);
+    const failedSave = await evaluate('(function () { return { count: MoodDiaryApp.getState().entries.length, stored: JSON.parse(localStorage.getItem("mood-treehole-entries-v1") || "[]").length, notice: document.getElementById("toast").textContent }; })()');
+    check('本地写入失败时明确警告且不伪装成功', failedSave.count === 1 && failedSave.stored === 0 && failedSave.notice.indexOf('未能持久保存') >= 0, failedSave);
+    await evaluate('Storage.prototype.setItem = window.__qaSetItem; delete window.__qaSetItem; localStorage.removeItem("mood-treehole-entries-v1"); true');
+    await reload();
+    await waitForApp();
+
     // Save a negative entry.
     await setValue('#dateInput', today, 'change');
     await setValue('#contentInput', '今天有点累，课程设计还没做完，心情有点低落。');
@@ -359,9 +379,11 @@ async function main() {
     const firstSave = await evaluate('(function () { var s = MoodDiaryApp.getState(); var stored = JSON.parse(localStorage.getItem("mood-treehole-entries-v1") || "[]"); return { count: s.entries.length, storedCount: Array.isArray(stored) ? stored.length : -1, cardCount: document.querySelectorAll(".entry-card").length, sentiment: document.querySelector(".entry-card .sentiment-badge") ? document.querySelector(".entry-card .sentiment-badge").textContent : "", content: s.entries[0] && s.entries[0].content, date: s.entries[0] && s.entries[0].date, mood: s.entries[0] && s.entries[0].moodTag }; })()');
     check('正常内容保存成功并自动判断为负面', firstSave.count === 1 && firstSave.storedCount === 1 && firstSave.cardCount === 1 && firstSave.sentiment.indexOf('负面') >= 0, firstSave);
     check('保存时保留日期与心情标签', firstSave.date === today && firstSave.mood === '低落', firstSave);
+    const yearLabel = await evaluate('document.querySelector(".entry-card .entry-month").textContent');
+    check('日记卡片显示完整年份', yearLabel.indexOf(today.slice(0, 4) + '年') === 0, yearLabel);
 
     // Make the entry age past the 60-second threshold so the "已编辑" chip is meaningful.
-    await evaluate('(function () { var stored = JSON.parse(localStorage.getItem("mood-treehole-entries-v1")); stored[0].createdAt = new Date(Date.now() - 120000).toISOString(); localStorage.setItem("mood-treehole-entries-v1", JSON.stringify(stored)); return stored[0].createdAt; })()');
+    const originalCreatedAt = await evaluate('(function () { var stored = JSON.parse(localStorage.getItem("mood-treehole-entries-v1")); stored[0].createdAt = new Date(Date.now() - 120000).toISOString(); localStorage.setItem("mood-treehole-entries-v1", JSON.stringify(stored)); return stored[0].createdAt; })()');
 
     // Persistence across a reload.
     await reload();
@@ -383,6 +405,7 @@ async function main() {
     const edited = await evaluate('(function () { var s = MoodDiaryApp.getState(); var entry = s.entries[0]; var card = document.querySelector(".entry-card"); return { count: s.entries.length, content: entry.content, date: entry.date, mood: entry.moodTag, sentiment: card ? card.querySelector(".sentiment-badge").textContent : "", editedBadge: Boolean(card && card.querySelector(".edited-chip")), formTitle: document.getElementById("formTitle").textContent, storage: JSON.parse(localStorage.getItem("mood-treehole-entries-v1") || "[]")[0] }; })()');
     check('编辑后内容、日期与标签更新', edited.count === 1 && edited.content.indexOf('复习计划') >= 0 && edited.date === yesterday && edited.mood === '平静' && edited.sentiment.indexOf('正面') >= 0, edited);
     check('编辑后出现已编辑标记', edited.editedBadge === true, edited.editedBadge);
+    check('编辑保留原创建时间并更新修改时间', edited.storage.createdAt === originalCreatedAt && Date.parse(edited.storage.updatedAt) > Date.parse(originalCreatedAt), { createdAt: edited.storage.createdAt, originalCreatedAt: originalCreatedAt, updatedAt: edited.storage.updatedAt });
     check('编辑保存后表单已重置', edited.formTitle.indexOf('今天') >= 0, edited.formTitle);
 
     // Add a second, negative entry for today.
@@ -490,6 +513,10 @@ async function main() {
         isSample: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
+      }, {
+        id: 'invalid-import-check',
+        date: 'invalid-date',
+        content: '这条记录应被校验跳过。'
       }]
     };
     const importFile = path.join(QA, 'import-check.json');
@@ -501,6 +528,22 @@ async function main() {
     await sleep(200);
     const imported = await evaluate('(function () { var s = MoodDiaryApp.getState(); return { count: s.entries.length, content: s.entries[0].content, stored: JSON.parse(localStorage.getItem("mood-treehole-entries-v1") || "[]").length, modalHidden: document.getElementById("dataModal").hidden }; })()');
     check('导入备份替换当前记录', imported.count === 1 && imported.stored === 1 && imported.content.indexOf('导入测试') >= 0 && imported.modalHidden === true, imported);
+    const importNotice = await evaluate('document.getElementById("toast").textContent');
+    check('部分无效导入明确报告跳过篇数', importNotice.indexOf('跳过 1 篇无效或重复记录') >= 0, importNotice);
+
+    const emptyImportFile = path.join(QA, 'import-empty.json');
+    await fs.writeFile(emptyImportFile, JSON.stringify({ app: '情绪树洞日记', version: 1, entries: [] }), 'utf8');
+    const emptyDocumentNode = await cdp.send('DOM.getDocument', { depth: -1 });
+    const emptyImportNode = await cdp.send('DOM.querySelector', { nodeId: emptyDocumentNode.root.nodeId, selector: '#importDataInput' });
+    await cdp.send('DOM.setFileInputFiles', { nodeId: emptyImportNode.nodeId, files: [emptyImportFile] });
+    await waitFor('MoodDiaryApp.getState().entries.length === 0', 8000, 'empty import');
+    await sleep(200);
+    const emptyImported = await evaluate('(function () { return { count: MoodDiaryApp.getState().entries.length, stored: localStorage.getItem("mood-treehole-entries-v1"), notice: document.getElementById("toast").textContent }; })()');
+    check('合法空备份可恢复并明确提示清空', emptyImported.count === 0 && emptyImported.stored === '[]' && emptyImported.notice.indexOf('已导入 0 篇日记') >= 0 && emptyImported.notice.indexOf('当前记录已清空') >= 0, emptyImported);
+
+    // Reload samples so the clear-all check still exercises a non-empty data set.
+    await click('.empty-state [data-action="load-sample"]');
+    await waitFor('document.querySelectorAll(".entry-card").length === 12');
 
     // Clear everything.
     await click('#openDataBtn');
