@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="情绪树洞日记：一个只在本地保存的日记与情绪记录工具，写下此刻、看见情绪、回顾月度心情。">
+  <meta name="theme-color" content="#F6F1E4">
+  <title>情绪树洞日记｜给情绪一个安静落脚的地方</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#write">跳到写日记</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="情绪树洞日记首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M16 28V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 16C10.2 15.6 6.4 12.4 5 7c6.2-.4 10 2.8 11 9Z" fill="currentColor"/>
+            <path d="M16 20c5.6-.4 9.2-3.2 10.6-8.2-5.8-.4-9.5 2.4-10.6 8.2Z" fill="currentColor" opacity=".72"/>
+            <path d="M11.5 28h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>情绪树洞日记</strong>
+          <small>Mood Hollow Diary</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#write">写下此刻</a>
+        <a href="#calendar">心情历</a>
+        <a href="#entries">树洞回响</a>
+        <a href="#about">关于树洞</a>
+      </nav>
+
+      <button class="header-data-btn" id="openDataBtn" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span>数据与隐私</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">A QUIET PLACE FOR YOUR FEELINGS</p>
+          <h1 id="heroTitle">有些话，<br>说给<span class="highlight">树洞</span>听。</h1>
+          <p class="hero-lead">不必把情绪整理得很体面。把今天写下来，让文字替你接住那些还来不及说出口的感受。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#write">
+              写下此刻
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M8 2v11M3.6 8.8 8 13.2l4.4-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn-quiet" href="#calendar">看看我的心情历</a>
+          </div>
+
+          <div class="hero-stats" aria-label="我的记录概览">
+            <div class="hero-stat">
+              <strong id="statEntries">0</strong>
+              <span>篇日记</span>
+            </div>
+            <div class="hero-stat">
+              <strong id="statDays">0</strong>
+              <span>天被记录</span>
+            </div>
+            <div class="hero-stat">
+              <strong id="statPositive">0</strong>
+              <span>次正面时刻</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="一棵安静的树，树洞里亮着暖光">
+          <svg class="tree-art" viewBox="0 0 560 520" role="img" aria-labelledby="treeArtTitle">
+            <title id="treeArtTitle">一棵安静的树，树洞里亮着暖光</title>
+            <defs>
+              <radialGradient id="sky" cx="50%" cy="42%" r="62%">
+                <stop offset="0" stop-color="#FFFCF2"/>
+                <stop offset="0.68" stop-color="#F3EAD5"/>
+                <stop offset="1" stop-color="#E5D6B6"/>
+              </radialGradient>
+              <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#866D54"/>
+                <stop offset="1" stop-color="#594433"/>
+              </linearGradient>
+              <linearGradient id="canopyTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5A876A"/>
+                <stop offset="1" stop-color="#3A654D"/>
+              </linearGradient>
+              <radialGradient id="warmLight" cx="50%" cy="44%" r="60%">
+                <stop offset="0" stop-color="#FFF1C2"/>
+                <stop offset="0.55" stop-color="#F1D28A"/>
+                <stop offset="1" stop-color="#D0A65C"/>
+              </radialGradient>
+            </defs>
+
+            <circle cx="280" cy="252" r="230" fill="url(#sky)"/>
+            <circle cx="280" cy="252" r="230" fill="none" stroke="#FFFDF7" stroke-width="11"/>
+            <circle cx="280" cy="252" r="209" fill="none" stroke="#2F5D47" stroke-opacity=".08" stroke-width="1"/>
+
+            <circle cx="420" cy="133" r="48" fill="#D6B46C" opacity=".22"/>
+            <circle cx="126" cy="374" r="60" fill="#9DB39A" opacity=".28"/>
+            <circle cx="456" cy="336" r="26" fill="#D6B46C" opacity=".2"/>
+            <path d="M70 118c24-25 57-32 88-20" fill="none" stroke="#D6B46C" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            <path d="M446 82c10-12 23-17 38-16" fill="none" stroke="#8CA58E" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+
+            <ellipse cx="280" cy="446" rx="196" ry="36" fill="#D8CDB5" opacity=".55"/>
+            <ellipse cx="280" cy="458" rx="160" ry="20" fill="#C9BDA5" opacity=".42"/>
+
+            <path d="M269 445c2-52 5-102 10-157 6 53 11 104 17 157Z" fill="url(#trunk)"/>
+            <path d="M279 362c-31-27-57-42-79-66" fill="none" stroke="#5C4735" stroke-width="18" stroke-linecap="round"/>
+            <path d="M286 334c34-25 63-39 91-63" fill="none" stroke="#5C4735" stroke-width="16" stroke-linecap="round"/>
+            <path d="M277 405c-25-17-45-26-69-36" fill="none" stroke="#5C4735" stroke-width="9" stroke-linecap="round"/>
+            <path d="M288 388c29-12 51-22 70-37" fill="none" stroke="#5C4735" stroke-width="8" stroke-linecap="round"/>
+            <path d="M250 446c17-12 44-14 70 0-22 10-48 10-70 0Z" fill="#5C4735"/>
+
+            <circle cx="187" cy="225" r="78" fill="#6B9777"/>
+            <circle cx="388" cy="233" r="82" fill="#4F7C61"/>
+            <circle cx="282" cy="177" r="112" fill="url(#canopyTop)"/>
+            <circle cx="221" cy="136" r="70" fill="#6A9675"/>
+            <circle cx="348" cy="135" r="76" fill="#4D795F"/>
+            <circle cx="279" cy="101" r="55" fill="#5C896A"/>
+            <circle cx="286" cy="252" r="68" fill="#3A644D"/>
+
+            <g fill="#A3BD9B" opacity=".55">
+              <ellipse cx="211" cy="186" rx="17" ry="6" transform="rotate(-37 211 186)"/>
+              <ellipse cx="328" cy="177" rx="16" ry="6" transform="rotate(30 328 177)"/>
+              <ellipse cx="266" cy="106" rx="16" ry="5.5" transform="rotate(9 266 106)"/>
+              <ellipse cx="398" cy="234" rx="15" ry="5.5" transform="rotate(-22 398 234)"/>
+              <ellipse cx="186" cy="270" rx="13" ry="5" transform="rotate(32 186 270)"/>
+              <ellipse cx="350" cy="102" rx="13" ry="5" transform="rotate(-18 350 102)"/>
+            </g>
+            <g fill="#D9C58F" opacity=".85">
+              <circle cx="232" cy="242" r="3"/>
+              <circle cx="330" cy="260" r="3"/>
+              <circle cx="302" cy="212" r="2.4"/>
+              <circle cx="166" cy="172" r="3"/>
+              <circle cx="402" cy="166" r="4"/>
+              <circle cx="382" cy="304" r="2.4"/>
+            </g>
+
+            <ellipse cx="285" cy="351" rx="37" ry="52" fill="#2E4638"/>
+            <ellipse cx="285" cy="351" rx="29" ry="43" fill="#1E3329"/>
+            <ellipse cx="285" cy="360" rx="21" ry="28" fill="url(#warmLight)"/>
+            <path d="M270 369c0-21 6-34 16-43 10 9 16 22 16 43 0 11-7 20-16 20s-16-9-16-20Z" fill="#F1D28A"/>
+            <path d="M285 337c-5-12-5-22 1-32 6 10 6 20 1 32Z" fill="#FFF2C7" opacity=".95"/>
+            <path d="M262 403h46v9h-46z" rx="4" fill="#CBB999"/>
+            <path d="M249 412h72v12h-72z" rx="6" fill="#B9A78B"/>
+            <circle cx="285" cy="352" r="53" fill="none" stroke="#E7C47C" stroke-opacity=".18" stroke-width="8"/>
+
+            <path d="M126 302c17-15 31-20 46-21-7 17-23 29-46 21Z" fill="#88A488"/>
+            <path d="M437 294c14-15 28-20 43-20-5 15-19 26-43 20Z" fill="#739377"/>
+            <path d="M108 238c10-10 20-14 32-14-4 11-14 19-32 14Z" fill="#C6B384"/>
+            <path d="M455 200c8-9 17-12 27-12-3 9-11 16-27 12Z" fill="#C6B384"/>
+            <path d="M94 190a29 29 0 1 0 34 45 24 24 0 1 1-34-45Z" fill="#E8D29D" opacity=".9"/>
+            <path d="M448 102c8-8 18-10 28-8-3 8-11 14-28 8Z" fill="#77957A"/>
+            <path d="M469 128c6-6 14-8 22-6-3 6-9 11-22 6Z" fill="#8EA78F"/>
+            <g fill="#6C8B72" opacity=".65">
+              <path d="M90 414c8-7 16-9 25-8-3 8-11 13-25 8Z"/>
+              <path d="M446 407c8-7 16-9 25-8-3 8-11 13-25 8Z"/>
+            </g>
+          </svg>
+
+          <div class="art-note art-note-quote">
+            <span class="note-pin" aria-hidden="true"></span>
+            <p>慢慢来，<br>情绪没有标准答案。</p>
+          </div>
+          <div class="art-note art-note-privacy">
+            <span class="note-lock" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+                <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </span>
+            <p>只保存在<br>这台设备</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-banner-wrap" aria-label="示例数据提示">
+      <div class="demo-banner" id="demoBanner" hidden>
+        <div class="demo-banner-text">
+          <span class="demo-tag">示例</span>
+          <p>当前展示 <strong data-sample-count>12</strong> 条示例日记，帮你快速看到完整效果。它们只是演示，随时可以清空。</p>
+        </div>
+        <div class="demo-banner-actions">
+          <button type="button" class="btn btn-primary btn-small" id="clearSampleBtn">清空示例，开始记录</button>
+          <button type="button" class="icon-btn banner-close" id="dismissBannerBtn" aria-label="关闭示例提示">×</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section writing-section" id="write" aria-labelledby="writeTitle">
+      <div class="section-intro">
+        <p class="eyebrow">01 / WRITE IT DOWN</p>
+        <h2 id="writeTitle">写下此刻</h2>
+        <p>选一个日期，留一段只属于自己的话。不用写得漂亮，真实就已经足够。</p>
+      </div>
+
+      <div class="writing-grid">
+        <form class="write-card card" id="entryForm" novalidate>
+          <div class="card-head">
+            <div>
+              <h3 id="formTitle">今天，想说点什么？</h3>
+              <p class="card-subtitle" id="formSubtitle">不用组织语言，真实就够了。</p>
+            </div>
+            <span class="date-badge" id="formDateBadge">今天</span>
+          </div>
+
+          <div class="form-row">
+            <div class="field date-field">
+              <label for="dateInput">日记日期</label>
+              <input type="date" id="dateInput" name="date" required>
+            </div>
+            <fieldset class="field mood-field">
+              <legend>此刻的心情 <small>可不选</small></legend>
+              <div class="mood-picker" id="moodOptions" role="radiogroup" aria-label="心情标签"></div>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <label for="contentInput">想对自己说的话</label>
+            <textarea id="contentInput" name="content" rows="9" maxlength="2000" placeholder="今天发生了什么？也许开心，也许只是有点乱。都可以写在这里……" required aria-describedby="contentHint"></textarea>
+            <div class="textarea-meta">
+              <div id="liveSentiment" class="live-sentiment" aria-live="polite">
+                <span class="live-empty">写几句，情绪小助手会在这里出现</span>
+              </div>
+              <span id="charCount" class="char-count">0 / 2000</span>
+            </div>
+            <p class="field-hint" id="contentHint">内容会用内置关键词规则自动判断情绪，不上传、不联网。</p>
+          </div>
+
+          <div class="form-actions">
+            <div class="form-actions-left">
+              <button type="button" class="btn btn-text" id="clearFormBtn">清空</button>
+              <button type="button" class="btn btn-text" id="cancelEditBtn" hidden>取消修改</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-save" id="submitBtn">
+              <span id="submitLabel">收进树洞</span>
+              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M9 2.5c2.8 1.3 4.7 3.6 5 7.2-3.3 1-5.7.1-7.1-2.2-.7-1.6-.9-3.2-.5-5.1.9 0 1.8 0 2.6.1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M10.6 8.7c-1.2 2-2.7 3.6-4.6 4.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="save-error" id="saveError" role="alert" hidden></div>
+        </form>
+
+        <aside class="writing-aside" aria-label="树洞小笺">
+          <div class="aside-card note-card">
+            <span class="aside-quote" aria-hidden="true">“</span>
+            <p>日记不是交给谁的作业，<br>它只需要对当下诚实。</p>
+            <span class="aside-caption">—— 树洞回信</span>
+            <span class="note-leaf note-leaf-one" aria-hidden="true"></span>
+            <span class="note-leaf note-leaf-two" aria-hidden="true"></span>
+          </div>
+
+          <div class="aside-card privacy-note">
+            <div class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="12" cy="16" r="1.4" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>这是你的私人树洞</h3>
+            <p>所有内容只保存在当前浏览器的本地存储里，不会上传到任何服务器，也不会被其他设备看到。</p>
+            <button type="button" class="link-btn" id="privacyDetailBtn">了解本地存储与边界</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section calendar-section" id="calendar" aria-labelledby="calendarHeading">
+      <div class="section-intro split-intro">
+        <div>
+          <p class="eyebrow">02 / SEE YOUR MONTH</p>
+          <h2 id="calendarHeading">心情历</h2>
+          <p>把每一天的情绪，连成一条看得见的线。</p>
+        </div>
+        <div class="month-nav" aria-label="月份切换">
+          <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="上个月">←</button>
+          <h3 id="monthLabel" aria-live="polite">2026年12月</h3>
+          <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="下个月">→</button>
+          <button type="button" class="btn btn-quiet btn-small" id="todayMonthBtn">回到本月</button>
+        </div>
+      </div>
+
+      <div class="calendar-grid-wrap">
+        <div class="calendar-card card">
+          <div class="calendar-head">
+            <div>
+              <h3>情绪月历</h3>
+              <p>点击有记录的日子，查看当天回响；点击空白日，补写那一天。</p>
+            </div>
+            <div class="legend" aria-label="日历颜色图例">
+              <span><i class="legend-dot positive"></i>正面</span>
+              <span><i class="legend-dot neutral"></i>中性</span>
+              <span><i class="legend-dot negative"></i>负面</span>
+            </div>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid" aria-label="月度心情日历"></div>
+          <p class="calendar-footnote" id="calendarFootnote"></p>
+        </div>
+
+        <div class="chart-card card">
+          <div class="chart-head">
+            <div>
+              <h3>月度情绪温度</h3>
+              <p>每天的情绪取平均值，在零线上方是偏正面，下方是偏负面。</p>
+            </div>
+            <span class="chart-chip" id="chartSummary">尚无记录</span>
+          </div>
+          <div class="chart-scroll" id="chartWrap"></div>
+          <div class="chart-legend">
+            <span><i class="bar-swatch pos"></i>正面</span>
+            <span><i class="bar-swatch neg"></i>负面</span>
+            <span class="chart-tip">柱高 = 归一化平均分（−1 到 +1）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section entries-section" id="entries" aria-labelledby="entriesHeading">
+      <div class="section-intro split-intro">
+        <div>
+          <p class="eyebrow">03 / ECHOES IN THE HOLLOW</p>
+          <h2 id="entriesHeading">树洞回响</h2>
+          <p>那些被你认真写下的日子，都在这里安静地发亮。</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-small" id="jumpWriteBtn">再写一篇</button>
+      </div>
+
+      <div class="entries-toolbar card">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none">
+              <circle cx="9" cy="9" r="5.2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input type="search" id="searchInput" placeholder="搜索日记内容、心情或关键词……" aria-label="搜索日记">
+        </label>
+        <label class="filter-box">
+          <span>情绪</span>
+          <select id="sentimentFilter" aria-label="按情绪筛选">
+            <option value="all">全部</option>
+            <option value="positive">正面</option>
+            <option value="neutral">中性</option>
+            <option value="negative">负面</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-quiet btn-small" id="clearFiltersBtn" hidden>清除筛选</button>
+        <span class="entries-count" id="entryCount" aria-live="polite">共 0 篇</span>
+      </div>
+
+      <div class="active-filters" id="activeFilters" hidden></div>
+      <div class="entries-list" id="entriesList"></div>
+    </section>
+
+    <section class="section about-section" id="about" aria-labelledby="aboutHeading">
+      <div class="about-card">
+        <p class="eyebrow">04 / ABOUT THIS HOLLOW</p>
+        <h2 id="aboutHeading">关于这座树洞</h2>
+        <div class="about-grid">
+          <div>
+            <h3>自动情绪判断</h3>
+            <p>不调用任何云端接口。文字会经过内置词典与规则引擎，识别正面、中性与负面线索，并展示命中的词和判断依据。</p>
+          </div>
+          <div>
+            <h3>数据留在本机</h3>
+            <p>日记保存在当前浏览器的 localStorage。没有账号、没有上传、没有追踪。换浏览器或清除浏览器数据前，记得先导出备份。</p>
+          </div>
+          <div>
+            <h3>一个课程作品</h3>
+            <p>这是「开放题」课程中完成的纯前端小应用，采用原生 HTML、CSS 与 JavaScript 实现，不依赖任何第三方库。</p>
+          </div>
+        </div>
+        <div class="crisis-note">
+          <strong>如果你正经历持续的低落、焦虑，或有伤害自己的念头，请别一个人扛着。</strong>
+          <span>可以联系学校心理中心、身边信任的人，或拨打心理援助热线；紧急情况请拨打 120 或 110。这里不能替代专业帮助。</span>
+        </div>
+        <p class="about-signature">RB软工266班 · 王锐森</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M16 28V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 16C10.2 15.6 6.4 12.4 5 7c6.2-.4 10 2.8 11 9Z" fill="currentColor"/>
+            <path d="M16 20c5.6-.4 9.2-3.2 10.6-8.2-5.8-.4-9.5 2.4-10.6 8.2Z" fill="currentColor" opacity=".72"/>
+          </svg>
+        </span>
+        <span>情绪树洞日记</span>
+      </div>
+      <p>仅在本地保存 · 不上传、不追踪</p>
+      <p>RB软工266班 王锐森 · 开放题课程作品</p>
+    </div>
+  </footer>
+
+  <div class="modal" id="dataModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle" tabindex="-1">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">LOCAL &amp; PRIVATE</p>
+          <h2 id="dataModalTitle">数据与隐私</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeDataBtn" aria-label="关闭数据与隐私窗口">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">这座树洞没有服务器。你写下的每一句话，都只存在当前浏览器的 localStorage 里。</p>
+        <div class="storage-facts">
+          <div>
+            <span>存储位置</span>
+            <strong>当前浏览器 · localStorage</strong>
+          </div>
+          <div>
+            <span>存储键名</span>
+            <code>mood-treehole-entries-v1</code>
+          </div>
+          <div>
+            <span>数据范围</span>
+            <strong>日记、日期、心情标签；情绪结果由本地重新计算</strong>
+          </div>
+        </div>
+        <p class="modal-warning">换浏览器、使用无痕窗口，或清除站点数据后，记录不会自动跟随你。请在清理前导出 JSON 备份。localStorage 不是加密存储：同一台电脑上能打开这个浏览器配置的人，仍可能看到其中的内容；共用电脑时请使用自己的浏览器账户，或写完后导出并清空。</p>
+        <p class="modal-note" id="storageStatus"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary btn-small" id="exportDataBtn">导出备份 JSON</button>
+          <label class="btn btn-quiet btn-small upload-label" for="importDataInput">导入备份</label>
+          <input type="file" id="importDataInput" accept="application/json,.json" hidden>
+          <button type="button" class="btn btn-quiet btn-small" id="reloadSampleBtn">重新载入示例</button>
+          <button type="button" class="btn btn-danger btn-small" id="clearAllBtn">清空全部记录</button>
+        </div>
+        <p class="modal-footnote">示例数据仅用于展示功能；导入备份会替换当前全部记录。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sentiment.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
